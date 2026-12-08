@@ -17,14 +17,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            artifact_type: deb
           - os: windows-latest
-            artifact_type: exe
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
 
       - name: Install dependencies (Linux)
         if: matrix.os == 'ubuntu-latest'
@@ -32,6 +29,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake build-essential \
             libboost-filesystem-dev libboost-program-options-dev
+
+      - name: Configure CMake (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: cmake --build build --config Release
+
+      - name: Package (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cd build
+          cpack -G DEB
 
       - name: Install Boost (Windows)
         if: matrix.os == 'windows-latest'
@@ -42,29 +53,17 @@ jobs:
           platform_version: 2022
           toolset: msvc
 
-      - name: Configure CMake (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
-
       - name: Configure CMake (Windows)
         if: matrix.os == 'windows-latest'
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release `
             -DBOOST_ROOT="${{ steps.install-boost.outputs.BOOST_ROOT }}" `
-            -DBoost_INCLUDE_DIR="${{ steps.install-boost.outputs.BOOST_ROOT }}/include" `
-            -DBoost_LIBRARY_DIR="${{ steps.install-boost.outputs.BOOST_ROOT }}/lib" `
             -DCPACK_GENERATOR=ZIP
         shell: pwsh
 
- 
-      - name: Build
+      - name: Build (Windows)
+        if: matrix.os == 'windows-latest'
         run: cmake --build build --config Release
-
-      - name: Package (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          cd build
-          cpack -G DEB
 
       - name: Package (Windows)
         if: matrix.os == 'windows-latest'
