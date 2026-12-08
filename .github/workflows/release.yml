@@ -25,11 +25,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+
       - name: Install dependencies (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake build-essential libboost-filesystem-dev libboost-program-options-dev
+          sudo apt-get install -y cmake build-essential \
+            libboost-filesystem-dev \
+            libboost-program-options-dev \
+            libboost-regex-dev \
+            libboost-crc-dev
 
       - name: Configure CMake (Linux)
         if: matrix.os == 'ubuntu-latest'
@@ -45,13 +50,16 @@ jobs:
           cd build
           cpack -G DEB
 
-
       - name: Install vcpkg and Boost (Windows)
         if: matrix.os == 'windows-latest'
         run: |
           git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
           C:/vcpkg/bootstrap-vcpkg.bat
-          C:/vcpkg/vcpkg install boost-filesystem:x64-windows boost-program-options:x64-windows
+          C:/vcpkg/vcpkg install `
+            boost-filesystem:x64-windows `
+            boost-program-options:x64-windows `
+            boost-regex:x64-windows `
+            boost-crc:x64-windows
           C:/vcpkg/vcpkg integrate install
         shell: pwsh
 
