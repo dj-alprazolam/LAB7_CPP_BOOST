@@ -8,12 +8,7 @@ if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
 
-find_package(Boost REQUIRED COMPONENTS
-  filesystem
-  program_options
-  regex
-  crc
-)
+find_package(Boost REQUIRED COMPONENTS filesystem program_options regex)
 
 add_executable(bayan main.cpp scanner.cpp duplicates.cpp hash.cpp)
 
@@ -21,7 +16,6 @@ target_link_libraries(bayan PRIVATE
   Boost::filesystem
   Boost::program_options
   Boost::regex
-  Boost::crc
 )
 
 install(TARGETS bayan RUNTIME DESTINATION bin)
