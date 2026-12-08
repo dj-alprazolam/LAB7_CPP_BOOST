@@ -25,7 +25,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-
       - name: Install dependencies (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -46,21 +45,23 @@ jobs:
           cd build
           cpack -G DEB
 
-      - name: Install Boost (Windows)
+
+      - name: Install vcpkg and Boost (Windows)
         if: matrix.os == 'windows-latest'
-        uses: MarkusJx/install-boost@v2.5.0
-        id: install-boost
-        with:
-          boost_version: 1.83.0
-          platform_version: 2022
-          toolset: msvc
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
+          C:/vcpkg/bootstrap-vcpkg.bat
+          C:/vcpkg/vcpkg install boost-filesystem:x64-windows boost-program-options:x64-windows
+          C:/vcpkg/vcpkg integrate install
+        shell: pwsh
 
       - name: Configure CMake (Windows)
         if: matrix.os == 'windows-latest'
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release `
-            -DBOOST_ROOT="${{ steps.install-boost.outputs.BOOST_ROOT }}" `
-            -DCPACK_GENERATOR=ZIP
+            -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" `
+            -DCPACK_GENERATOR=ZIP `
+            -DCMAKE_INSTALL_PREFIX="C:/install"
         shell: pwsh
 
       - name: Build (Windows)
@@ -73,6 +74,7 @@ jobs:
           cd build
           cpack -G ZIP
         shell: pwsh
+
 
       - name: Upload Linux artifacts
         if: matrix.os == 'ubuntu-latest'
