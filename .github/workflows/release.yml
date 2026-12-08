@@ -1,0 +1,85 @@
+name: Bayan Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_type: deb
+          - os: windows-latest
+            artifact_type: exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Install dependencies (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential \
+            libboost-filesystem-dev libboost-program-options-dev
+
+      - name: Install Boost (Windows)
+        if: matrix.os == 'windows-latest'
+        uses: MarkusJx/install-boost@v2.5.0
+        id: install-boost
+        with:
+          boost_version: 1.83.0
+          platform_version: 2022
+          toolset: msvc
+
+      - name: Configure CMake (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Configure CMake (Windows)
+        if: matrix.os == 'windows-latest'
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release `
+            -DBOOST_ROOT="${{ steps.install-boost.outputs.BOOST_ROOT }}" `
+            -DBoost_INCLUDE_DIR="${{ steps.install-boost.outputs.BOOST_ROOT }}/include" `
+            -DBoost_LIBRARY_DIR="${{ steps.install-boost.outputs.BOOST_ROOT }}/lib" `
+            -DCPACK_GENERATOR=ZIP
+        shell: pwsh
+
+ 
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Package (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cd build
+          cpack -G DEB
+
+      - name: Package (Windows)
+        if: matrix.os == 'windows-latest'
+        run: |
+          cd build
+          cpack -G ZIP
+        shell: pwsh
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/*.deb
+            build/*.zip
+            build/Release/*.exe
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
