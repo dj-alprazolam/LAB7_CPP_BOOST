@@ -7,7 +7,6 @@ namespace fs = boost::filesystem;
 
 namespace {
 
-// Маска с * и ? превращается в регулярное выражение без учёта регистра
 boost::regex maskToRegex(const std::string& mask) {
     std::string expr;
     for (char c : mask) {
@@ -19,7 +18,7 @@ boost::regex maskToRegex(const std::string& mask) {
     return boost::regex(expr, boost::regex::icase);
 }
 
-}  // namespace
+}  
 
 Scanner::Scanner(const std::vector<std::string>& exclude, int level,
                  std::uintmax_t minSize, const std::vector<std::string>& masks)
@@ -59,11 +58,10 @@ void Scanner::scan(const std::string& dir) {
 
 void Scanner::addFile(const fs::path& path) {
     boost::system::error_code ec;
-    // символические ссылки пропускаются, чтобы файл не стал дубликатом самого себя
     if (fs::is_symlink(path, ec) || !fs::is_regular_file(path, ec)) return;
     const std::uintmax_t size = fs::file_size(path, ec);
     if (ec || size < minSize_ || !matches(path.filename().string())) return;
-    files_[size].insert(path);  // set не даёт добавить один файл дважды
+    files_[size].insert(path);  
 }
 
 bool Scanner::matches(const std::string& name) const {

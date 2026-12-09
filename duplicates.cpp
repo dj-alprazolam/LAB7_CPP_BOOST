@@ -10,12 +10,11 @@ namespace fs = boost::filesystem;
 
 namespace {
 
-// Читает один блок; хвост последнего блока остаётся заполнен нулями
 bool readBlock(const fs::path& path, std::uintmax_t offset, std::uintmax_t size,
                std::vector<char>& block) {
     std::fill(block.begin(), block.end(), '\0');
     std::ifstream file;
-    file.rdbuf()->pubsetbuf(nullptr, 0);  // без буфера: с диска берётся только нужный блок
+    file.rdbuf()->pubsetbuf(nullptr, 0);  
     file.open(path.string(), std::ios::binary);
     if (!file) return false;
     file.seekg(static_cast<std::streamoff>(offset));
@@ -23,7 +22,7 @@ bool readBlock(const fs::path& path, std::uintmax_t offset, std::uintmax_t size,
     return static_cast<bool>(file.read(block.data(), static_cast<std::streamsize>(count)));
 }
 
-}  // namespace
+}  
 
 std::vector<std::vector<fs::path>> findDuplicates(const std::vector<fs::path>& files,
                                                   std::uintmax_t size, std::size_t blockSize,

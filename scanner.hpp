@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-// Список файлов, сгруппированных по размеру. Содержимое здесь не читается
+
 class Scanner {
 public:
     Scanner(const std::vector<std::string>& exclude, int level,
