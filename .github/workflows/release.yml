@@ -78,6 +78,11 @@ jobs:
       - name: Build
         run: cmake --build build --config Release
 
+      - name: Copy exe to build root
+        run: |
+          Get-ChildItem -Path build -Recurse -Filter "bayan.exe" | Copy-Item -Destination build/
+        shell: pwsh
+
       - name: Package ZIP
         run: |
           cd build
@@ -89,8 +94,8 @@ jobs:
         with:
           name: bayan-windows
           path: |
-            build/*.zip
-            build/Release/*.exe
+            build/bayan-*.zip
+            build/bayan.exe
 
   create-release:
     name: Create Release
@@ -110,6 +115,9 @@ jobs:
         with:
           name: bayan-windows
           path: artifacts/windows
+
+      - name: List files
+        run: ls -la artifacts/windows/
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
